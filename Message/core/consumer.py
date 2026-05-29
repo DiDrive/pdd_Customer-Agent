@@ -14,6 +14,12 @@ from ..models.queue_models import MessageWrapper
 
 logger = get_logger(__name__)
 
+# Chat history recording
+try:
+    from ui.auto_reply.chat_history import chat_history
+except ImportError:
+    chat_history = None
+
 
 class MessageConsumer:
     """消息消费者 - 简化版"""

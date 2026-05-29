@@ -58,6 +58,20 @@ def main():
 
     run(cmd)
 
+    # 恢复用户数据
+    if backup_data and dist_dir.exists():
+        for item, data in backup_data.items():
+            dst = dist_dir / item
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+            print(f"已恢复: {item}")
+    for dir_name, dir_path in backup_dirs.items():
+        dst_dir = dist_dir / dir_name
+        if dst_dir.exists():
+            shutil.rmtree(dst_dir)
+        shutil.copytree(str(dir_path), str(dst_dir))
+        print(f"已恢复: {dir_name}/")
+
     # 检查结果
     dist_dir = Path("dist") / "AgentCustomer"
     dist_exe = dist_dir / "AgentCustomer.exe"

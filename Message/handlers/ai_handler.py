@@ -56,7 +56,20 @@ class AIReplyHandler(BaseHandler):
             # 3. 发送回复
             success = await self._send_reply(context, reply, metadata)
             if success:
-                await self.log_message(context, "AI回复发送成功", f"回复: {reply}...")
+                await self.log_message(context, "AI reply sent", f"reply: {reply[:30]}...")
+                # Record to chat history
+                try:
+                    from ui.auto_reply.chat_history import chat_history, ChatMessage
+                    msg = ChatMessage(str(metadata['shop_id']), str(metadata.get('from_uid', '')))
+                    msg.customer_msg = str(getattr(context, 'content', '')) if context else ''
+                    msg.bot_reply = str(reply)
+                    msg.handler_name = 'AI'
+                    msg.status = 'replied'
+                    with chat_history._lock:
+                        chat_history._messages.setdefault(str(metadata['shop_id']), []).append(msg)
+                    chat_history.message_updated.emit(str(metadata['shop_id']), str(metadata.get('from_uid', '')), chat_history._to_dict(msg))
+                except Exception:
+                    pass
             else:
                 self.logger.warning("AI回复发送失败")
                 return await self._handle_fallback(context, metadata)

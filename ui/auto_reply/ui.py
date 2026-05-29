@@ -9,6 +9,8 @@ from database.db_manager import db_manager
 from .card import AutoReplyCard
 from .manager import auto_reply_manager
 from .threads import SetStatusThread
+from .chat_history import chat_history
+from .chat_panel import ChatPanel
 
 
 class AutoReplyUI(QFrame):
@@ -66,7 +68,13 @@ class AutoReplyUI(QFrame):
         self.stop_all_btn.clicked.connect(self.stopAllAutoReply)
 
         main_layout.addWidget(header_widget)
-        main_layout.addWidget(content_widget, 1)
+        main_layout.addWidget(content_widget, 3)
+
+        # Chat panel
+        self.chat_panel = ChatPanel()
+        self.chat_panel.setMinimumHeight(180)
+        self.chat_panel.hide()
+        main_layout.addWidget(self.chat_panel, 2)
         self.setObjectName("自动回复")
 
     def createHeaderWidget(self):
@@ -266,6 +274,11 @@ class AutoReplyUI(QFrame):
                 if success:
                     started_count += 1
                     self._connect_auto_reply_signals(account_data)
+                # Show chat panel for this shop
+                shop_id = str(account_data.get('shop_id', ''))
+                if shop_id:
+                    self.chat_panel.set_shop_id(shop_id)
+                    self.chat_panel.show()
 
             self._update_all_cards_auto_reply_status()
             self.updateStats()
@@ -420,6 +433,11 @@ class AutoReplyUI(QFrame):
                 account_card.setAutoReplyStatus(True)
                 self.logger.info(f"账号 '{account_data['username']}' 自动回复启动成功")
                 self._connect_auto_reply_signals(account_data)
+                # Show chat panel for this shop
+                shop_id = str(account_data.get('shop_id', ''))
+                if shop_id:
+                    self.chat_panel.set_shop_id(shop_id)
+                    self.chat_panel.show()
             else:
                 account_card.auto_reply_btn.setText("开始回复")
                 account_card.auto_reply_btn.setEnabled(True)
